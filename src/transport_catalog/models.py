@@ -47,13 +47,15 @@ class TransportRoute:
         # Валидация полей datetime
         for field_name, value in datetime_fields.items():
             if not isinstance(value, datetime):
-                raise InvalidEntityError(f"Поле '{field_name}' должно быть в формате datetime с часовым смещением")
+                raise InvalidEntityError(f"Поле '{field_name}' должно быть в формате \
+                                         datetime с часовым смещением")
             if value.utcoffset() is None:
-                raise InvalidEntityError(f"Поле '{field_name}' должно быть в формате datetime с часовым смещением")
+                raise InvalidEntityError(f"Поле '{field_name}' должно быть в формате \
+                                         datetime с часовым смещением")
 
         id_pattern = r"[a-z0-9]+(?:-[a-z0-9]+)*"
         if not re.fullmatch(id_pattern, self.id):
-            raise InvalidEntityError(f"ID маршрута не соответствует формату: 'route001' или 'route-001'")
+            raise InvalidEntityError(f"ID маршрута не соответствует формату")
 
         if self.category not in ALLOWED_CATEGORIES:
             raise InvalidEntityError(f"Недопустимая категория маршрута: '{self.category}'")
