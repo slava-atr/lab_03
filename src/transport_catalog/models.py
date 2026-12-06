@@ -51,7 +51,7 @@ class TransportRoute:
             if value.utcoffset() is None:
                 raise InvalidEntityError(f"Поле '{field_name}' должно быть в формате datetime с часовым смещением")
 
-        id_pattern = r"[a-z]+-?\d+"
+        id_pattern = r"[a-z0-9]+(?:-[a-z0-9]+)*"
         if not re.fullmatch(id_pattern, self.id):
             raise InvalidEntityError(f"ID маршрута не соответствует формату: 'route001' или 'route-001'")
 
