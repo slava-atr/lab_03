@@ -59,3 +59,5 @@ class Catalog:
         item_id = item_id.strip().lower()
         return item_id in self._items
 
+    def _replace_with(self, other: Catalog) -> None:
+        self._items = other._items.copy()
