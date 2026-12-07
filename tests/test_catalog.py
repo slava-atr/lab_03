@@ -1,14 +1,14 @@
-
-import pytest
 from datetime import datetime
 
+import pytest
+
 from transport_catalog.catalog import Catalog
-from transport_catalog.models import TransportRoute
 from transport_catalog.exceptions import (
     DuplicateIdError,
+    InvalidEntityError,
     ObjectNotFoundError,
-    InvalidEntityError
 )
+from transport_catalog.models import TransportRoute
 
 
 def make_route(**overrides):
@@ -19,17 +19,15 @@ def make_route(**overrides):
         "transport_mode": "bus",
         "origin": "Moscow",
         "destination": "Tver",
-        "departure_time": datetime.fromisoformat(
-            "2026-12-06T18:00:00+03:00"
-        ),
-        "arrival_time": datetime.fromisoformat(
-            "2026-12-06T20:30:00+03:00"
-        )
+        "departure_time": datetime.fromisoformat("2026-12-06T18:00:00+03:00"),
+        "arrival_time": datetime.fromisoformat("2026-12-06T20:30:00+03:00"),
     }
     data.update(overrides)
     return TransportRoute(**data)
 
+
 # Добавление и получение
+
 
 def test_add_and_get_route():
     catalog = Catalog()
@@ -64,7 +62,9 @@ def test_get_normalizes_id():
     catalog.add(route)
     assert catalog.get(" ROUTE-001 ") is route
 
+
 # Удаление
+
 
 def test_remove_route():
     catalog = Catalog()
@@ -81,7 +81,9 @@ def test_remove_nonexistent_route():
     with pytest.raises(ObjectNotFoundError):
         catalog.remove("route-999")
 
+
 # Поиск
+
 
 def test_find_by_category():
     catalog = Catalog()
@@ -119,6 +121,7 @@ def test_search_returns_empty_list():
 
 
 # Магические методы
+
 
 def test_catalog_length():
     catalog = Catalog()
@@ -173,6 +176,7 @@ def test_iteration_order_after_remove_and_add():
 
 
 # Независимость результатов поиска
+
 
 def test_category_search_returns_independent_list():
     catalog = Catalog()

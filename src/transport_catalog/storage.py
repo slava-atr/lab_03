@@ -3,18 +3,13 @@ from datetime import datetime
 from pathlib import Path
 
 from .catalog import Catalog
+from .exceptions import CatalogError, CorruptedFileError, UnsupportedVersionError
 from .models import TransportRoute
-from .exceptions import (
-    CatalogError,
-    CorruptedFileError,
-    UnsupportedVersionError
-)
-
 
 FORMAT_VERSION = 1
 
 
-def _route_to_dict(route: TransportRoute) -> dict:
+def _route_to_dict(route: TransportRoute) -> dict[str, object]:
     return {
         "id": route.id,
         "name": route.name,
@@ -23,7 +18,7 @@ def _route_to_dict(route: TransportRoute) -> dict:
         "origin": route.origin,
         "destination": route.destination,
         "departure_time": route.departure_time.isoformat(),
-        "arrival_time": route.arrival_time.isoformat()
+        "arrival_time": route.arrival_time.isoformat(),
     }
 
 
@@ -36,20 +31,22 @@ def _route_from_dict(data: dict) -> TransportRoute:
         origin=data["origin"],
         destination=data["destination"],
         departure_time=datetime.fromisoformat(data["departure_time"]),
-        arrival_time=datetime.fromisoformat(data["arrival_time"])
+        arrival_time=datetime.fromisoformat(data["arrival_time"]),
     )
 
 
 def save_catalog(catalog: Catalog, file_path: str | Path) -> None:
+    """Записать версионированный JSON, сохранив порядок маршрутов и смещения времени."""
     data = {
         "format_version": FORMAT_VERSION,
-        "routes": [_route_to_dict(route) for route in catalog]
+        "routes": [_route_to_dict(route) for route in catalog],
     }
     with Path(file_path).open("w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=4)
 
 
 def load_catalog(file_path: str | Path, catalog: Catalog) -> None:
+    """Заменить содержимое каталога после проверки версии файла и всех маршрутов."""
     try:
         with Path(file_path).open("r", encoding="utf-8") as file:
             data = json.load(file)
@@ -58,13 +55,13 @@ def load_catalog(file_path: str | Path, catalog: Catalog) -> None:
 
     if not isinstance(data, dict):
         raise CorruptedFileError("Корень JSON должен быть словарем")
-    
+
     if "format_version" not in data:
         raise CorruptedFileError("Отсутствует поле format_version")
-    
+
     if type(data["format_version"]) is not int:
         raise CorruptedFileError("format_version должен быть целым числом")
-    
+
     if data["format_version"] != FORMAT_VERSION:
         raise UnsupportedVersionError(
             f"Неподдерживаемая версия формата: {data['format_version']}"

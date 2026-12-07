@@ -1,4 +1,4 @@
-ALLOWED_CATEGORIES = frozenset({
+ALLOWED_CATEGORIES = (
     "passenger",
     "private",
     "tourist",
@@ -7,10 +7,10 @@ ALLOWED_CATEGORIES = frozenset({
     "transit",
     "municipal",
     "emergency",
-    "other"
-})
+    "other",
+)
 
-ALLOWED_TRANSPORT_MODES = frozenset({
+ALLOWED_TRANSPORT_MODES = (
     "car",
     "bus",
     "truck",
@@ -23,5 +23,7 @@ ALLOWED_TRANSPORT_MODES = frozenset({
     "bicycle",
     "walk",
     "other",
-    "mixed"
-})
+    "mixed",
+)
+
+ROUTE_ID_PATTERN = r"[a-z]+-?\d+"
